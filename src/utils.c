@@ -6,13 +6,17 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:42 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/04 18:58:34 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/07 19:38:03 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-/*Checks if the manager is stopped*/
+/**
+ * @brief Checks if the manager is stopped.
+ * @param manager The struct manager.
+ * @returns (1) if stopped (0) otherwise.
+ */
 int	is_stopped(t_manager *manager)
 {
 	int	stopped;
@@ -23,7 +27,12 @@ int	is_stopped(t_manager *manager)
 	return (stopped);
 }
 
-/*Marks the flag to stop in the manager struct*/
+/**
+ * @brief Stops the simulation and wakes up threads
+ * waiting in the priority queue.
+ * @param manager The struct manager.
+ * @returns None.
+ */
 void	stop_simulation(t_manager *manager)
 {
 	pthread_mutex_lock(&manager->mutex);
@@ -34,7 +43,14 @@ void	stop_simulation(t_manager *manager)
 	pthread_mutex_unlock(&manager->priority_queue.mutex);
 }
 
-/*refactor of the messages*/
+/**
+ * @brief Prints a formatted message to the terminal in a thread-safe manner.
+ * @param manager The struct manager.
+ * @param coder_id The ID of the coder.
+ * @param message The message to be displayed.
+ * @param color The color used to display the message.
+ * @returns None.
+ */
 void	log_message(t_manager *manager, int coder_id,
 		const char *message, char *color)
 {
@@ -44,7 +60,12 @@ void	log_message(t_manager *manager, int coder_id,
 	pthread_mutex_unlock(&manager->log_mutex);
 }
 
-/*checks if the coder needs to compile*/
+/**
+ * @brief Checks if the coder still needs to compile.
+ * @param coder The struct coder.
+ * @param compiles_required The minimum number of compilations required.
+ * @returns (1) if more compilations are needed (0) otherwise.
+ */
 int	need_to_compile(t_coder *coder, int compiles_required)
 {
 	int	compile_count;
@@ -55,7 +76,11 @@ int	need_to_compile(t_coder *coder, int compiles_required)
 	return (compile_count < compiles_required);
 }
 
-/*destroy the mutex used*/
+/**
+ * @brief Destroys all mutexes used in manager struct.
+ * @param manager The struct manager.
+ * @returns None.
+ */
 void	destroy_mutex(t_manager *manager)
 {
 	int	i;

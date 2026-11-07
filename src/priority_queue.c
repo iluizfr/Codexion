@@ -6,68 +6,23 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/04 13:43:04 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/05 02:33:45 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/07 19:45:14 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-/* Checks which request has higher priority*/
-static int	higher_priority(t_priority_queue *queue, int a, int b)
-{
-	if (queue->edf)
-	{
-		if (queue->heap[a].deadline != queue->heap[b].deadline)
-			return (queue->heap[a].deadline < queue->heap[b].deadline);
-	}
-	return (queue->heap[a].order < queue->heap[b].order);
-}
-/* Swaps two requests*/
-static void	swap(t_request *a, t_request *b)
-{
-	t_request	temp;
-
-	temp = *a;
-	*a = *b;
-	*b = temp;
-}
-/* Moves an element up the heap*/
-static void	heapify_up(t_priority_queue *queue, int index)
-{
-	int	parent;
-
-	while (index > 0)
-	{
-		parent = (index - 1) / 2;
-		if (!higher_priority(queue, index, parent))
-			break ;
-		swap(&queue->heap[index], &queue->heap[parent]);
-		index = parent;
-	}
-}
-/* Moves an element down the heap*/
-static void	heapify_down(t_priority_queue *queue, int index)
-{
-	int	left;
-	int	right;
-	int	smallest;
-
-	while (1)
-	{
-		left = 2 * index + 1;
-		right = 2 * index + 2;
-		smallest = index;
-		if (left < queue->size && higher_priority(queue, left, smallest))
-			smallest = left;
-		if (right < queue->size && higher_priority(queue, right, smallest))
-			smallest = right;
-		if (smallest == index)
-			break ;
-		swap(&queue->heap[index], &queue->heap[smallest]);
-		index = smallest;
-	}
-}
-/* Initializes the priority queue*/
+/**
+ * @brief Initializes the priority queue and its synchronization mechanisms.
+ * @param queue Pointer to the priority queue to initialize.
+ * @param capacity Maximum number of requests the queue can hold.
+ * @param scheduler Scheduler mode, either "fifo" or "edf".
+ * @returns 1 on successful initialization, or 0 if initialization fails.
+ * @note Allocates memory for the heap, initializes its fields, and creates
+ * the mutex and condition variable used to synchronize access between threads.
+ * If either synchronization mechanism fails to initialize, previously
+ * allocated resources are released.
+ */
 int	init_priority_queue(t_priority_queue *queue, int capacity, char *scheduler)
 {
 	if (capacity <= 0)
@@ -93,7 +48,17 @@ int	init_priority_queue(t_priority_queue *queue, int capacity, char *scheduler)
 	}
 	return (1);
 }
-/* Adds a request to the priority queue*/
+
+/**
+ * @brief Adds a new request to the priority queue.
+ * @param queue Pointer to the priority queue.
+ * @param coder Pointer to the coder making the request.
+ * @param deadline Deadline used to determine priority in EDF mode.
+ * @returns 1 if the request is successfully added, or 0 if the queue is full.
+ * @note Assigns an insertion order to the request and restores the heap
+ * property using heapify_up(). Wakes up threads waiting on the condition
+ * variable after inserting the request.
+ */
 int	enqueue(t_priority_queue *queue, t_coder *coder, long deadline)
 {
 	int	index;
@@ -109,7 +74,16 @@ int	enqueue(t_priority_queue *queue, t_coder *coder, long deadline)
 	pthread_cond_broadcast(&queue->cond);
 	return (1);
 }
-/* Removes and returns the request with highest priority*/
+
+/**
+ * @brief Removes and returns the highest-priority request from the queue.
+ * @param queue Pointer to the priority queue.
+ * @returns Pointer to the coder whose request had the highest priority,
+ * or NULL if the queue is empty.
+ * @note Replaces the root with the last element and calls heapify_down()
+ * to restore the heap property. Broadcasts the condition variable to
+ * wake up threads waiting for queue changes.
+ */
 t_coder	*dequeue(t_priority_queue *queue)
 {
 	t_coder	*coder;
@@ -126,7 +100,16 @@ t_coder	*dequeue(t_priority_queue *queue)
 	pthread_cond_broadcast(&queue->cond);
 	return (coder);
 }
-/* Removes a specific coder from the priority queue*/
+
+/**
+ * @brief Removes a specific coder's request from the priority queue.
+ * @param queue Pointer to the priority queue.
+ * @param coder Pointer to the coder whose request should be removed.
+ * @returns 1 if the request is found and removed, or 0 if it is not found.
+ * @note Replaces the removed request with the last heap element. Then,
+ * restores the heap property by moving the replacement up or down,
+ * depending on its priority relative to its parent.
+ */
 int	remove_from_queue(t_priority_queue *queue, t_coder *coder)
 {
 	int	i;
@@ -148,7 +131,13 @@ int	remove_from_queue(t_priority_queue *queue, t_coder *coder)
 	pthread_cond_broadcast(&queue->cond);
 	return (1);
 }
-/* Destroys the priority queue*/
+
+/**
+ * @brief Destroys the priority queue and releases its resources.
+ * @param queue Pointer to the priority queue.
+ * @note Destroys the condition variable and mutex, frees the heap memory,
+ * and resets the queue's heap pointer, size, and capacity.
+ */
 void	destroy_priority_queue(t_priority_queue *queue)
 {
 	pthread_cond_destroy(&queue->cond);

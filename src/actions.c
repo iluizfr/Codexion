@@ -6,13 +6,18 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:18:56 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/05 02:12:13 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/07 18:45:33 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-/*The refact action perfomed by the coder*/
+/**
+ * @brief Performs the refactoring action by logging the activity and
+ * waiting for the configured refactoring time.
+ * @param coder Pointer to the coder performing the refactoring.
+ * @returns None.
+ */
 void	refactor(t_coder *coder)
 {
 	if (is_stopped(coder->manager))
@@ -21,7 +26,12 @@ void	refactor(t_coder *coder)
 	usleep(coder->manager->data.time_to_refactor * 1000);
 }
 
-/*The debug action performed by the coder*/
+/**
+ * @brief Performs the debugging action by logging the activity and
+ * waiting for the configured debugging time.
+ * @param coder Pointer to the coder performing the debugging.
+ * @returns None.
+ */
 void	debug(t_coder *coder)
 {
 	if (is_stopped(coder->manager))
@@ -30,9 +40,13 @@ void	debug(t_coder *coder)
 	usleep(coder->manager->data.time_to_debug * 1000);
 }
 
-/* Unlocks the dongle and updates the time of avaliability
-   of the dongle.
-*/
+/**
+ * @brief Releases a dongle, updates its next availability time based on
+ * its cooldown period and wakes up threads waiting in the priority queue.
+ * @param dongle Pointer to the dongle being released.
+ * @param manager Pointer to the manager containing the priority queue.
+ * @returns None.
+ */
 void	release_dongle(t_dongle *dongle, t_manager *manager)
 {
 	t_priority_queue	*queue;
@@ -45,9 +59,21 @@ void	release_dongle(t_dongle *dongle, t_manager *manager)
 	pthread_mutex_unlock(&queue->mutex);
 }
 
-/* checks the order to acquire the dongle and waits the dongle
-   cooldown.
-*/
+/**
+ * @brief Determines the order in which the coder acquires the dongles
+ * based on their IDs to ensure a consistent locking order and avoid
+ * potential deadlocks. Then calls wait_dongles() to acquire both
+ * dongles while respecting their cooldown periods.
+ * @param coder Pointer to the coder attempting to acquire the dongles.
+ * @param first Pointer to the first dongle to be acquired.
+ * @param second Pointer to the second dongle to be acquired.
+ * @returns (1) if both dongles are successfully acquired (0) otherwise.
+ * @note Dongles are always acquired in ascending order of their IDs.
+ * This prevents circular waiting, since all coders follow the same
+ * locking order instead of acquiring dongles in different directions.
+ * Without this rule, two coders could each hold one dongle while waiting
+ * for the other, resulting in a deadlock.
+ */
 int	acquire_dongles(t_coder *coder, t_dongle **first, t_dongle **second)
 {
 	if (coder->left_dongle->dongle_id < coder->right_dongle->dongle_id)
@@ -65,7 +91,18 @@ int	acquire_dongles(t_coder *coder, t_dongle **first, t_dongle **second)
 	return (0);
 }
 
-/*The compile action performed by the coder*/
+/**
+ * @brief Performs the compilation action by acquiring both dongles,
+ * updating the coder's last compilation time and compilation count,
+ * and waiting for the configured compilation duration. After compiling,
+ * both dongles are released and their cooldown periods are updated.
+ * If the simulation has stopped after acquiring the dongles, they are
+ * unlocked and the function returns without compiling.
+ * @param coder Pointer to the coder performing the compilation.
+ * @param manager Pointer to the manager containing the simulation data.
+ * @returns (1) if the compilation is successfully performed (0) if the
+ * dongles cannot be acquired or the simulation has stopped.
+ */
 int	compile(t_coder *coder, t_manager *manager)
 {
 	t_dongle	*first;

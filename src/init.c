@@ -6,13 +6,19 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:13 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/05 02:18:40 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/07 19:38:49 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-/*initialize the data*/
+/**
+ * @brief Initializes the simulation data by reading the command-line
+ * arguments and assigning their values to the corresponding fields
+ * of the t_data structure.
+ * @param argv Array containing the command-line arguments.
+ * @returns A fully initialized t_data structure.
+ */
 t_data	init_data(char **argv)
 {
 	t_data	data;
@@ -28,7 +34,15 @@ t_data	init_data(char **argv)
 	return (data);
 }
 
-/*initialize dongles*/
+/**
+ * @brief Initializes all dongles by assigning their IDs, cooldown periods
+ * and initial availability times. Also initializes the mutex associated
+ * with each dongle to ensure thread-safe access.
+ * @param dongles Array of dongles to be initialized.
+ * @param n_coders Number of coders, which also determines the number of dongles.
+ * @param cooldown Cooldown period assigned to each dongle, in milliseconds.
+ * @returns None.
+ */
 void	init_dongles(t_dongle *dongles, int n_coders, int cooldown)
 {
 	int	i;
@@ -45,7 +59,7 @@ void	init_dongles(t_dongle *dongles, int n_coders, int cooldown)
 }
 
 /* Returns the color for the coder*/
-char	*colors(int index)
+static char	*colors(int index)
 {
 	if (index == 0)
 		return ("\33[32m");
@@ -69,7 +83,19 @@ char	*colors(int index)
 		return ("\33[32");
 }
 
-/*initialize the coders data*/
+/**
+ * @brief Initializes each coder with its ID, compilation counters,
+ * completion and burnout status, required compilations, assigned color
+ * and a reference to the manager. Also assigns the left and right
+ * dongles to each coder, ensuring that every coder shares the correct
+ * pair of adjacent dongles with their neighbors.
+ * @param n_coders Total number of coders to initialize.
+ * @param dongles Array of initialized dongles assigned to the coders.
+ * @param compiles_required Number of compilations each coder must complete.
+ * @param manager Pointer to the manager containing the coders and
+ * simulation data.
+ * @returns None.
+ */
 void	init_coders(int n_coders, t_dongle *dongles,
 					int compiles_required, t_manager *manager)
 {
@@ -93,4 +119,28 @@ void	init_coders(int n_coders, t_dongle *dongles,
 		manager->coders[i].burned = 0;
 		i++;
 	}
+}
+
+int	init_manager(t_manager *manager, t_data data,
+	t_coder *coders, t_dongle *dongles)
+{
+	manager->stop = 0;
+	manager->data = data;
+	manager->n_compiles = 0;
+	manager->coders = coders;
+	manager->dongles = dongles;
+	manager->start_time = get_time();
+	pthread_mutex_init(&manager->mutex, NULL);
+	pthread_mutex_init(&manager->log_mutex, NULL);
+	manager->time_to_burnout = data.time_to_burnout;
+	if (!init_priority_queue(&manager->priority_queue,
+			data.number_of_coders, data.scheduler))
+	{
+		pthread_mutex_destroy(&manager->mutex);
+		pthread_mutex_destroy(&manager->log_mutex);
+		free(coders);
+		free(dongles);
+		return (0);
+	}
+	return (1);
 }

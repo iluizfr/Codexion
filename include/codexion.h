@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:18:37 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/05 02:23:54 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/07 19:49:20 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,7 @@ typedef struct	s_request
 	t_coder			*coder;
 	long			deadline;
 	unsigned long	order;
-}	t_request;
+}					t_request;
 
 typedef struct s_priority_queue
 {
@@ -109,6 +109,8 @@ void	init_coders(int n_coder, t_dongle *dongles,
 			int ncomp, t_manager *manager);
 void	init_dongles(t_dongle *dongles, int n_coders, int cooldown);
 t_data	init_data(char **argv);
+int		init_manager(t_manager *manager, t_data data,
+			t_coder *coders, t_dongle *dongles);
 // ------ routines ------
 void	*monitor_routine(void *arg);
 void	manager_routine(t_manager *manager);
@@ -120,6 +122,11 @@ void	destroy_priority_queue(t_priority_queue *queue);
 int		enqueue(t_priority_queue *queue, t_coder *coder, long deadline);
 t_coder	*dequeue(t_priority_queue *queue);
 int		remove_from_queue(t_priority_queue *queue, t_coder *coder);
+// ----- priority queue utils ------
+int		higher_priority(t_priority_queue *queue, int a, int b);
+void	swap(t_request *a, t_request *b);
+void	heapify_up(t_priority_queue *queue, int index);
+void	heapify_down(t_priority_queue *queue, int index);
 // ----- actions -----
 int		compile(t_coder *coder, t_manager *manager);
 void	refactor(t_coder *coder);
@@ -135,7 +142,7 @@ void	stop_simulation(t_manager *manager);
 int		is_stopped(t_manager *manager);
 void	destroy_mutex(t_manager *manager);
 // ------ time management functions ------
-int		has_burned(t_coder *coder, t_manager *manager);
+int		has_burned(t_coder *coder);
 long	elapsed_time(t_manager *manager);
 long	get_time(void);
 #endif

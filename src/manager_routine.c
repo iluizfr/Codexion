@@ -6,12 +6,21 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:18 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/03 18:39:13 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/07 18:54:20 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+/**
+ * @brief Creates a thread for each coder and starts its execution using
+ * coder_routine(). If thread creation fails, stops the simulation and
+ * exits the loop. Tracks the number of successfully created threads
+ * so they can be joined later.
+ * @param manager Pointer to the manager containing the coders and
+ * simulation data.
+ * @returns Number of successfully created coder threads.
+ */
 static int	create_coders(t_manager *manager)
 {
 	int	i;
@@ -33,7 +42,15 @@ static int	create_coders(t_manager *manager)
 	return (created_coders);
 }
 
-void	analise(t_manager *manager)
+/**
+ * @brief Analyzes and displays the simulation results, including the
+ * number of coders who completed all required compilations, the total
+ * elapsed time and the ID of any coder who burned out. Uses the manager
+ * mutex to ensure safe access to the coders' status.
+ * @param manager Pointer to the manager containing the simulation data.
+ * @returns None.
+ */
+static void	analyze(t_manager *manager)
 {
 	int	i;
 	int	count;
@@ -61,7 +78,17 @@ void	analise(t_manager *manager)
 	pthread_mutex_unlock(&manager->mutex);
 }
 
-/*manager routine*/
+/**
+ * @brief Manages the simulation lifecycle by creating the monitor thread
+ * and coder threads, waiting for all created coders to finish and
+ * analyzing the simulation results. If monitor thread creation fails,
+ * stops the simulation, destroys the initialized mutexes and returns.
+ * After all coders finish, stops the simulation, joins the monitor
+ * thread and releases the priority queue and mutex resources.
+ * @param manager Pointer to the manager containing the simulation data
+ * and thread references.
+ * @returns None.
+ */
 void	manager_routine(t_manager *manager)
 {
 	int	i;
@@ -78,8 +105,9 @@ void	manager_routine(t_manager *manager)
 	created_coders = create_coders(manager);
 	while (i < created_coders)
 		pthread_join(manager->coders[i++].thread, NULL);
-	analise(manager);
+	analyze(manager);
 	stop_simulation(manager);
 	pthread_join(manager->monitor_thread, NULL);
+	destroy_priority_queue(&manager->priority_queue);
 	destroy_mutex(manager);
 }
