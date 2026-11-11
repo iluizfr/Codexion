@@ -1,11 +1,12 @@
 NAME   = codexion
 SRC    = src/init.c src/parser.c src/run.c src/monitor_routine.c src/utils.c main.c \
 		 src/coder_routine.c src/actions.c src/manager_routine.c src/time.c \
-		 src/actions_utils.c src/priority_queue.c src/priority_queue_utils.c
+		 src/wait_dongles.c src/priority_queue.c src/priority_queue_utils.c \
+		 src/wait_dongles_utils.c
 OBJ    = $(SRC:.c=.o)
 CFLAGS = -Wall -Wextra -Werror -g -I include
 CC     = gcc
-DEFAULT_VALUE_FOR_TEST = 5 690 100 100 100 5 30 "fifo"
+DEFAULT_VALUE_FOR_TEST = 100 10000 100 100 100 2 10 "fifo"
 VALGRIND = valgrind --tool=helgrind
 
 all: $(NAME)

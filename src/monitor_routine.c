@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:22 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/07 19:36:59 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/10 20:25:54 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,24 +33,21 @@ static void	burned(t_manager *manager, int id)
  * @brief Monitors all coders and stops the simulation if a coder exceeds
  * the allowed time without compiling.
  * @param manager Pointer to the manager structure.
- * @param i Index used to iterate through the coders.
  * @param burned_id ID of the coder who burned out, or 0 if none was found.
- * @param ctime Current timestamp in milliseconds.
  */
-static void	watch_for_burnout(t_manager *manager, int i,
-				int burned_id, long ctime)
+static void	watch_for_burnout(t_manager *manager, int burned_id)
 {
+	int	i;
+
 	while (!is_stopped(manager))
 	{
 		burned_id = 0;
-		ctime = get_time();
 		pthread_mutex_lock(&manager->mutex);
 		i = 0;
 		while (i < manager->data.number_of_coders)
 		{
 			if (!manager->coders[i].finished
-				&& ctime - manager->coders[i].last_compile
-				>= manager->time_to_burnout)
+				&& has_burned(&manager->coders[i]))
 			{
 				burned_id = manager->coders[i].id;
 				manager->coders[i].burned = 1;
@@ -74,15 +71,11 @@ static void	watch_for_burnout(t_manager *manager, int i,
  */
 void	*monitor_routine(void *arg)
 {
-	int			i;
 	int			burned_id;
-	long		current_time;
 	t_manager	*manager;
 
-	i = 0;
 	burned_id = 0;
-	current_time = get_time();
 	manager = (t_manager *)arg;
-	watch_for_burnout(manager, i, burned_id, current_time);
+	watch_for_burnout(manager, burned_id);
 	return (NULL);
 }

@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:13 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/07 19:38:49 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/09 13:29:42 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,29 +58,28 @@ void	init_dongles(t_dongle *dongles, int n_coders, int cooldown)
 	}
 }
 
-/* Returns the color for the coder*/
+/* Returns the color for the coder */
 static char	*colors(int index)
 {
 	if (index == 0)
-		return ("\33[32m");
+		return ("\033[31m");
 	if (index == 1)
-		return ("\33[33m");
+		return ("\033[32m");
 	if (index == 2)
-		return ("\33[34m");
+		return ("\033[33m");
 	if (index == 3)
-		return ("\33[35m");
+		return ("\033[34m");
 	if (index == 4)
-		return ("\33[36m");
+		return ("\033[35m");
 	if (index == 5)
-		return ("\33[37m");
+		return ("\033[36m");
 	if (index == 6)
-		return ("\33[38m");
+		return ("\033[91m");
 	if (index == 7)
-		return ("\33[39m");
+		return ("\033[92m");
 	if (index == 8)
-		return ("\33[40m");
-	else
-		return ("\33[32");
+		return ("\033[93m");
+	return ("\033[94m");
 }
 
 /**
