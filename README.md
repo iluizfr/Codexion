@@ -1,53 +1,218 @@
-codexion
+*This project was created as part of the 42 curriculum by lde-fre.*
+# Codexion
 
-The 'main' file at root calls the function 'parser', who only checks if the argument given in the comand line is valid.
-After that, the main function inits the validated data, and then the run functions is called.
+## INTRODUCTION
 
-The 'run' functions allocates memory for the coders and dongles, also call their 'init' functions
-	who inits their values, after that calls the manager routine.
-	init.c: this file have the functions who initializes the coders, dongles and the manager with their default values.
+The objective of this project is to master threads and mutexes in C, while handling race conditions, deadlocks, and synchronization issues.
 
-Manager routine functions: the manager_routine functions is responsable to create the 'monitor' thread and the coders
-	threas, also join al the threads. The join function tells the "main" wich is also a thread to wait till the threads
-	that we create ends.
-	Functions that we call in the manager_routine.c: 'monitor_routine', 'stop_simulation', 'destroy_mutex', 'create_coders',
-	'analyze' and 'destroy_priority_queue'.
+The simulation consists of *coders* and *dongles*. Each coder needs two dongles to compile.
 
-		monitor_routine: is the thread responsable to watch if a coder has burned, the function runs while the 'burned' flag
-		in the manager struct is off, the loop is simple we run over the list of coders and check if one burned (burned
-		conssists in a coder not doing the compile action in the given time), if burned, we activate the flag stop_simulation
-		in the manager struct, also the flag 'burned' at the burned coder.
+The `main` file, located at the root of the project, first calls the `parser` function, which checks whether the arguments provided through the command line are valid.
 
-		stop_simulation: marks the flag stop in manager so all the threads can ends their execution and broad_casts for all
-		waiting threads wake up.
+After validation, `main` initializes the required data and calls the `run` function.
 
-		destroy_mutex: destroy the dongles mutexes and the maneger mutexes.
+## PROJECT STRUCTURE
 
-		create_coders: create the coders threads and return the number of created coders, if fail to create a coder, activate
-		the flag 'stop' in the manager struct.
+### Initialization
 
-		analyze: prints at the terminal how many coders finished compiling the amout required, and the elapsed time, also prints
-		the id of a burned coder.
+The `run` function allocates memory for the coders and dongles, calls their initialization functions, and then starts the manager routine.
 
-		destroy_priority_queue: destoys the cond and the mutex of the priority_queue struct, also frees the allocated memory for
-		the heap, and sets the values of the struct as zero.
+**init.c:** Contains the functions responsible for initializing the coders, dongles, and manager structures with their default values.
 
-The project now runs by the coders thread wich will run till the amout of compile requireds have been achieve or the manager stops.
+### Manager Routine
 
-	coder_routine: first of all we check if only has one coder, if so we treated as an especial case, why? because if we only have
-	one coder that means that we have only one dongle, so we can't compile, the subject is not clear about this so I let it runs till
-	burns out. For the others cases we run till the coder finishes to compile the amout required or the manager spot a coder burned.
-	In this loop we call 'compile', 'debug', and 'refactor' actions. After the loop ends we check if the coder burned out and if it
-	achieve the amout of compiles necessary, if so we mark the coder as finished.
+The manager routine is responsible for creating the monitor thread and all coder threads. It also joins all threads to ensure that the simulation finishes properly.
 
-	The actions performed by the coder are: 'compile', 'debug' and 'refactor'.
+The `pthread_join` function makes the main thread wait until the threads it created have finished their execution.
 
-	compile: The compile function returns (1) if succeeds, (0) otherwise. It wll fails in two cases, fist of then is if it can't
-	take a dongle to compile. So first of all we try to acquire the dongles with the 'acquire_dongles' function.
+The main functions involved in `manager_routine.c` are:
 
-	acquire_dongles: the functions has a special work who eliminats a deadlock. The deadlock occours when 'all' the coders lock their
-	own dongle and waits for the others dongles, it occours because all the threads are doing the same, so no one have two dongles,
-	to break that cicle we aways try to lock the coder with the smaller id, it breaks the loop, how? the last one who needs the first
-	one cant lock because the first thread already locked then, so it cant lock and waits. The 'acquire_dongles' calls  'wait_dongles'.
+- `monitor_routine`
+- `stop_simulation`
+- `destroy_mutex`
+- `create_coders`
+- `analyze`
+- `destroy_priority_queue`
 
-	wait_dongles:
+**monitor_routine:** This thread continuously monitors the coders to check whether any of them has burned out. It iterates through the list of coders and checks whether the time since their last compilation exceeds the allowed time.
+
+If a coder burns out, the monitor activates the `stop` flag in the manager structure and marks the corresponding coder as burned.
+
+**stop_simulation:** Activates the `stop` flag in the manager structure, allowing all threads to terminate their execution. It also broadcasts to waiting threads so they can wake up and check the simulation state.
+
+**destroy_mutex:** Destroys the mutexes associated with the dongles and manager.
+
+**create_coders:** Creates the coder threads and returns the number of successfully created threads. If thread creation fails, it activates the `stop` flag in the manager structure.
+
+**analyze:** Displays the simulation results in the terminal, including how many coders successfully completed the required number of compilations, the elapsed time, and the ID of the coder that burned out, if applicable.
+
+**destroy_priority_queue:** Destroys the condition variable and mutex associated with the priority queue, frees the memory allocated for the heap, and resets the structure values.
+
+## CODER ROUTINE
+
+The simulation runs through the coder threads until all coders have completed their required number of compilations or the manager stops the simulation.
+
+**coder_routine:** First, it checks whether there is only one coder. If so, it handles this as a special case.
+
+Why? Because with only one coder, there is only one dongle available, making compilation impossible since two dongles are required. The subject does not clearly specify how this particular case should be handled, so I decided to let the coder run until it burns out.
+
+In all other cases, the coder executes a loop until it completes the required number of compilations or the manager detects a burnout.
+
+Inside this loop, three main actions are performed:
+
+- `compile`
+- `debug`
+- `refactor`
+
+After the loop finishes, the routine checks whether the coder has burned out or successfully completed the required number of compilations. If the coder reaches the required amount, its `finished` flag is activated.
+
+## CODER ACTIONS
+
+The three actions performed by each coder are `compile`, `debug`, and `refactor`.
+
+**compile:** Returns `1` if the compilation succeeds and `0` otherwise.
+
+A compilation can fail if the coder cannot acquire the two required dongles. To handle this, the function first attempts to acquire them using `acquire_dongles`.
+
+**debug:** Simulates the debugging process by making the coder wait for the configured debugging time.
+
+**refactor:** Simulates the refactoring process by making the coder wait for the configured refactoring time.
+
+## DONGLE MANAGEMENT
+
+**acquire_dongles:** This function is responsible for acquiring the two dongles required for compilation.
+
+It uses an important rule to prevent deadlocks: dongles must always be acquired in ascending order of their IDs, regardless of whether they are located on the coder's left or right side.
+
+Why does this prevent deadlocks?
+
+A deadlock could occur if every coder acquired one dongle and waited for another one. Since all coders would be waiting for a resource held by another coder, none of them could continue.
+
+By always acquiring the dongle with the smaller ID first, we establish a global ordering of resource acquisition. This prevents circular waiting and eliminates this type of deadlock.
+
+After determining the correct acquisition order, `acquire_dongles` calls `wait_dongles`.
+
+**wait_dongles:** Handles the synchronization required before a coder can acquire its dongles.
+
+Instead of allowing coders to compete randomly for available dongles, this function uses a priority queue to determine which coder should have access to them.
+
+A coder must wait until it reaches the front of the queue and both required dongles are available.
+
+The queue uses a condition variable to put waiting threads to sleep. When dongles are released or the queue changes, waiting threads are notified and can check whether they are allowed to proceed.
+
+**release_dongle:** Releases a dongle after compilation and updates its availability time according to the configured cooldown.
+
+It also broadcasts to the priority queue's condition variable, allowing waiting coders to check whether they can acquire their dongles.
+
+## PRIORITY QUEUE
+
+The project implements a priority queue using a binary min-heap to manage access to dongles.
+
+This queue supports two scheduling algorithms:
+
+**FIFO (First In, First Out):**
+
+Coders are served according to the order in which they enter the queue. The coder that requests the dongles first gets priority.
+
+**EDF (Earliest Deadline First):**
+
+Coders are prioritized according to their deadlines. The deadline is calculated using their last compilation time plus the allowed time before burnout.
+
+The coder with the earliest deadline receives priority.
+
+The priority queue is protected by a mutex to prevent concurrent modifications, and a condition variable is used to synchronize waiting threads.
+
+The heap automatically maintains its priority order whenever elements are inserted or removed.
+
+## BURNOUT DETECTION
+
+A coder burns out when the time since its last successful compilation exceeds the configured `time_to_burnout`.
+
+The monitor thread continuously checks this condition for every coder that has not finished its required compilations.
+
+Once a burnout is detected, the simulation is stopped, and the corresponding coder is marked as burned.
+
+## SIMULATION FLOW
+
+The overall execution follows these steps:
+
+1. Parse and validate the command-line arguments.
+2. Initialize the manager, coders, and dongles.
+3. Allocate the required memory.
+4. Initialize the priority queue.
+5. Create the monitor thread.
+6. Create all coder threads.
+7. Run the simulation using the selected scheduling algorithm.
+8. Monitor coders for burnout.
+9. Stop the simulation when a coder burns out or all coders finish.
+10. Join the threads and release the allocated resources.
+11. Display the final simulation results.
+
+## COMMAND-LINE ARGUMENTS
+
+The program expects the following arguments:
+
+```bash
+./codexion number_of_coders time_to_burnout time_to_compile time_to_debug time_to_refactor number_of_compiles_required dongle_cooldown fifo|edf
+```
+
+| Argument | Description |
+|---|---|
+| `number_of_coders` | Number of coders participating in the simulation. |
+| `time_to_burnout` | Maximum time allowed between successful compilations. |
+| `time_to_compile` | Time required to compile. |
+| `time_to_debug` | Time required to debug. |
+| `time_to_refactor` | Time required to refactor. |
+| `number_of_compiles_required` | Number of successful compilations required for each coder. |
+| `dongle_cooldown` | Time a dongle must remain unavailable after being released. |
+| `fifo\|edf` | Scheduling algorithm used by the priority queue. |
+
+## COMPILATION
+
+Compile the project using:
+
+```bash
+make
+```
+
+To clean the object files:
+
+```bash
+make clean
+```
+
+To remove all generated files:
+
+```bash
+make fclean
+```
+
+To recompile everything:
+
+```bash
+make re
+```
+
+## TESTING
+
+The project can be tested with different numbers of coders, timing configurations, and scheduling algorithms.
+
+Example using FIFO:
+
+```bash
+./codexion 5 700 100 100 100 3 100 "fifo"
+```
+
+Example using EDF:
+
+```bash
+./codexion 5 700 100 100 100 3 100 "edf"
+```
+
+To check for memory and thread synchronization issues, Valgrind Helgrind can be used:
+
+```bash
+valgrind --tool=helgrind ./codexion 5 3000 100 100 100 5 100 "fifo"
+```
+
+Helgrind helps detect potential race conditions, incorrect mutex usage, and other thread synchronization problems.

@@ -6,7 +6,7 @@ SRC    = src/init.c src/parser.c src/run.c src/monitor_routine.c src/utils.c mai
 OBJ    = $(SRC:.c=.o)
 CFLAGS = -Wall -Wextra -Werror -g -I include
 CC     = gcc
-DEFAULT_VALUE_FOR_TEST = 100 10000 100 100 100 2 10 "fifo"
+DEFAULT_VALUE_FOR_TEST = 5 3000 200 200 200 10 400 "fifo"
 VALGRIND = valgrind --tool=helgrind
 
 all: $(NAME)
