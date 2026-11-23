@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 15:06:54 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/09 16:52:20 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/16 14:56:00 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,7 +108,6 @@ int	verify_cond(t_priority_queue *queue, t_coder *coder,
 	if (!lock_dongles(*first, *second))
 	{
 		release_reservation(queue, coder);
-		usleep(1000);
 		return (-2);
 	}
 	if (is_stopped(coder->manager))

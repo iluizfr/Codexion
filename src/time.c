@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:38 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/07 18:19:48 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/16 14:51:32 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ int	has_burned(t_coder *coder)
 	long	current_time;
 
 	current_time = get_time();
-	if (current_time - coder->last_compile >= coder->manager->time_to_burnout)
+	if (current_time - coder->last_compile > coder->manager->time_to_burnout)
 		return (1);
 	return (0);
 }

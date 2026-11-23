@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:31 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/10 19:43:59 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/20 19:25:22 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ void	run(t_data data)
 	{
 		free(coders);
 		free(dongles);
-		printf("Falied to allocate memory for coders and dongles\n"); 
+		printf("Falied to allocate memory for coders and dongles\n");
 		return ;
 	}
 	if (!init_manager(&manager, data, coders, dongles))

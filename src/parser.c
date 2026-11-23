@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:27 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/11 22:12:58 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/20 19:25:42 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ int	verify_args(char **argv)
 			printf("The argument '%s' must be a positive number\n", argv[i]);
 			printf(
 				"Usage example: ./codexion 5 600 100 100 100 3 100 \"edf\"\n"
-			);
+				);
 			return (-1);
 		}
 		i++;
