@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
+/*   By: lde-frei <lde-frei@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:27 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/20 19:25:42 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/28 15:09:48 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ int	verify_args(char **argv)
 		{
 			printf("The argument '%s' must be a positive number\n", argv[i]);
 			printf(
-				"Usage example: ./codexion 5 600 100 100 100 3 100 \"edf\"\n"
+				"Usage example: ./codexion 5 1050 100 100 100 3 100 \"edf\"\n"
 				);
 			return (-1);
 		}
@@ -54,7 +54,7 @@ int	parser(int argc, char **argv)
 	{
 		printf("The number of arguments given is invalid.\n");
 		printf(
-			"Usage example: ./codexion 5 600 100 100 100 3 100 \"edf\"\n");
+			"Usage example: ./codexion 5 1050 100 100 100 3 100 \"edf\"\n");
 		return (0);
 	}
 	if (verify_args(argv) < 0)

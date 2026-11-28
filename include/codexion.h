@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
+/*   By: lde-frei <lde-frei@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:18:37 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/20 19:33:21 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/28 15:22:53 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -148,6 +148,7 @@ int		need_to_compile(t_coder *coder, int compiles_required);
 void	stop_simulation(t_manager *manager);
 int		is_stopped(t_manager *manager);
 void	destroy_mutex(t_manager *manager);
+int     verify_data(t_data data);
 // ------ time management functions ------
 int		has_burned(t_coder *coder);
 long	elapsed_time(t_manager *manager);
