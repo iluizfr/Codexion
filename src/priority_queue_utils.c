@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   priority_queue_utils.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lde-frei <lde-frei@student.42.fr>          +#+  +:+       +#+        */
+/*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 19:41:34 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/28 14:51:09 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/30 12:10:53 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ void	swap(t_request *a, t_request *b)
  * its parent. This function repeatedly swaps it with its parent until the
  * heap property is restored or the element reaches the root.
  */
-void	heapify_up(t_priority_queue *queue, int index)
+void	heap_up(t_priority_queue *queue, int index)
 {
 	int	parent;
 
@@ -75,7 +75,7 @@ void	heapify_up(t_priority_queue *queue, int index)
  * This function compares it with its children and swaps it with the
  * higher-priority child until the heap property is restored.
  */
-void	heapify_down(t_priority_queue *queue, int index)
+void	heap_down(t_priority_queue *queue, int index)
 {
 	int	left;
 	int	right;

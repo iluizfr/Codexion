@@ -45,27 +45,26 @@ int	has_burned(t_coder *coder)
 	long	current_time;
 
 	current_time = get_time();
-	if (current_time - coder->last_compile > coder->manager->time_to_burnout)
+	if (current_time - coder->last_compile >= coder->manager->time_to_burnout)
 		return (1);
 	return (0);
 }
 
-int verify_data(t_data data)
+int	verify_data(t_data data)
 {
-    if (data.number_of_coders > 100)
-    {
-        printf("To much coders can cause unexpected behavior");
-        return (1);
-    }
-    if (data.time_to_refactor > 100000 || data.time_to_compile > 100000
-        || data.time_to_debug > 100000)
-    {
-        printf(
-            "It's recommended that the duration of an action not be to long\n"
-        );
-        printf(
-			"Usage example: ./codexion 5 1050 100 100 100 3 100 \"edf\"\n");
-        return (2);
-    }
-    return (0);
+	if (data.number_of_coders == 0)
+	{
+		printf("At least one coder is required\n");
+		return (1);
+	}
+	return (0);
+}
+
+void	wait_time(t_manager *manager, int time)
+{
+	long	start;
+
+	start = get_time();
+	while (!is_stopped(manager) && get_time() - start < time)
+		usleep(500);
 }

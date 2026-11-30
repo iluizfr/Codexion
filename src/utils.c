@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:42 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/09 13:34:12 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/30 12:14:50 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,16 +48,17 @@ void	stop_simulation(t_manager *manager)
  * @param manager The struct manager.
  * @param coder_id The ID of the coder.
  * @param message The message to be displayed.
- * @param color The color used to display the message.
  * @returns None.
  */
 void	log_message(t_manager *manager, int coder_id,
-		const char *message, char *color)
+		const char *message)
 {
+	pthread_mutex_lock(&manager->mutex);
 	pthread_mutex_lock(&manager->log_mutex);
-	printf("%s%ld %d %s\33[0m\n", color, elapsed_time(manager),
-		coder_id, message);
+	if (!manager->stop || strcmp(message, "burned out") == 0)
+		printf("%ld %d %s\n", elapsed_time(manager), coder_id, message);
 	pthread_mutex_unlock(&manager->log_mutex);
+	pthread_mutex_unlock(&manager->mutex);
 }
 
 /**

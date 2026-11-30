@@ -16,14 +16,13 @@ int	main(int argc, char **argv)
 {
 	t_data	data;
 
-	printf("========== CODEXION ==========\n");
 	if (!parser(argc, argv))
 		return (1);
 	data = init_data(argv);
-    if (verify_data(data) != 0)
-    {
-        return (2);
-    }
+	if (verify_data(data) != 0)
+		return (2);
+	if (data.number_of_compiles_required == 0)
+		return (0);
 	run(data);
 	return (0);
 }

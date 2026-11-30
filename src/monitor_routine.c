@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:22 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/10 20:25:54 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/30 12:15:21 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ static void	burned(t_manager *manager, int id)
 {
 	if (id != 0)
 	{
-		log_message(manager, id, "burned out", "\33[31m");
+		log_message(manager, id, "burned out");
 		pthread_mutex_lock(&manager->priority_queue.mutex);
 		pthread_cond_broadcast(&manager->priority_queue.cond);
 		pthread_mutex_unlock(&manager->priority_queue.mutex);
@@ -35,9 +35,10 @@ static void	burned(t_manager *manager, int id)
  * @param manager Pointer to the manager structure.
  * @param burned_id ID of the coder who burned out, or 0 if none was found.
  */
-static void	watch_for_burnout(t_manager *manager, int burned_id)
+static void	watch_for_burnout(t_manager *manager)
 {
 	int	i;
+	int	burned_id;
 
 	while (!is_stopped(manager))
 	{
@@ -71,11 +72,9 @@ static void	watch_for_burnout(t_manager *manager, int burned_id)
  */
 void	*monitor_routine(void *arg)
 {
-	int			burned_id;
 	t_manager	*manager;
 
-	burned_id = 0;
 	manager = (t_manager *)arg;
-	watch_for_burnout(manager, burned_id);
+	watch_for_burnout(manager);
 	return (NULL);
 }

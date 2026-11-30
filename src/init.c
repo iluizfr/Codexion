@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:13 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/09 13:29:42 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/30 12:16:06 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ t_data	init_data(char **argv)
  * and initial availability times. Also initializes the mutex associated
  * with each dongle to ensure thread-safe access.
  * @param dongles Array of dongles to be initialized.
- * @param n_coders Number of coders, which also determines the number of dongles.
+ * @param n_coders Number of coders and dongles.
  * @param cooldown Cooldown period assigned to each dongle, in milliseconds.
  * @returns None.
  */
@@ -53,38 +53,15 @@ void	init_dongles(t_dongle *dongles, int n_coders, int cooldown)
 		dongles[i].dongle_id = i + 1;
 		dongles[i].dongle_cooldown = cooldown;
 		dongles[i].avaliable_at = 0;
+		dongles[i].busy = 0;
 		pthread_mutex_init(&dongles[i].mutex, NULL);
 		i++;
 	}
 }
 
-/* Returns the color for the coder */
-static char	*colors(int index)
-{
-	if (index == 0)
-		return ("\033[31m");
-	if (index == 1)
-		return ("\033[32m");
-	if (index == 2)
-		return ("\033[33m");
-	if (index == 3)
-		return ("\033[34m");
-	if (index == 4)
-		return ("\033[35m");
-	if (index == 5)
-		return ("\033[36m");
-	if (index == 6)
-		return ("\033[91m");
-	if (index == 7)
-		return ("\033[92m");
-	if (index == 8)
-		return ("\033[93m");
-	return ("\033[94m");
-}
-
 /**
  * @brief Initializes each coder with its ID, compilation counters,
- * completion and burnout status, required compilations, assigned color
+ * completion and burnout status, required compilations,
  * and a reference to the manager. Also assigns the left and right
  * dongles to each coder, ensuring that every coder shares the correct
  * pair of adjacent dongles with their neighbors.
@@ -114,7 +91,6 @@ void	init_coders(int n_coders, t_dongle *dongles,
 		manager->coders[i].compiles_required = compiles_required;
 		manager->coders[i].manager = manager;
 		manager->coders[i].last_compile = manager->start_time;
-		manager->coders[i].color = colors(i % n_coders);
 		manager->coders[i].burned = 0;
 		i++;
 	}
@@ -125,7 +101,6 @@ int	init_manager(t_manager *manager, t_data data,
 {
 	manager->stop = 0;
 	manager->data = data;
-	manager->n_compiles = 0;
 	manager->coders = coders;
 	manager->dongles = dongles;
 	manager->start_time = get_time();
@@ -139,6 +114,43 @@ int	init_manager(t_manager *manager, t_data data,
 		pthread_mutex_destroy(&manager->log_mutex);
 		free(coders);
 		free(dongles);
+		return (0);
+	}
+	return (1);
+}
+
+/**
+ * @brief Initializes the priority queue and its synchronization mechanisms.
+ * @param queue Pointer to the priority queue to initialize.
+ * @param capacity Maximum number of requests the queue can hold.
+ * @param scheduler Scheduler mode, either "fifo" or "edf".
+ * @returns 1 on successful initialization, or 0 if initialization fails.
+ * @note Allocates memory for the heap, initializes its fields, and creates
+ * the mutex and condition variable used to synchronize access between threads.
+ * If either synchronization mechanism fails to initialize, previously
+ * allocated resources are released.
+ */
+int	init_priority_queue(t_priority_queue *queue, int capacity, char *scheduler)
+{
+	if (capacity <= 0)
+		return (0);
+	queue->heap = malloc(sizeof(t_request) * capacity);
+	if (!queue->heap)
+		return (0);
+	queue->size = 0;
+	queue->acquiring = NULL;
+	queue->capacity = capacity;
+	queue->next_order = 0;
+	queue->edf = (strcmp(scheduler, "edf") == 0);
+	if (pthread_mutex_init(&queue->mutex, NULL) != 0)
+	{
+		free(queue->heap);
+		return (0);
+	}
+	if (pthread_cond_init(&queue->cond, NULL) != 0)
+	{
+		pthread_mutex_destroy(&queue->mutex);
+		free(queue->heap);
 		return (0);
 	}
 	return (1);

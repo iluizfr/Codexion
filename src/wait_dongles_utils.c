@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 15:06:54 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/16 14:56:00 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/30 11:56:34 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,40 +35,56 @@ void	release_reservation(t_priority_queue *queue, t_coder *coder)
 /**
  * @brief Attempts to lock both dongles and checks if their cooldown periods
  * have expired. If either dongle is still on cooldown, both mutexes are
- * unlocked and the function returns failure.
+ * unlocked and the function returns failure. Otherwise marks both busy.
  * @param first Pointer to the first dongle.
  * @param second Pointer to the second dongle.
- * @returns (1) if both dongles are successfully locked and available (0)
+ * @returns (1) if both dongles are successfully reserved (0)
  * otherwise.
  */
 int	lock_dongles(t_dongle *first, t_dongle *second)
 {
 	pthread_mutex_lock(&first->mutex);
 	pthread_mutex_lock(&second->mutex);
-	if (get_time() < first->avaliable_at
+	if (first->busy || second->busy || get_time() < first->avaliable_at
 		|| get_time() < second->avaliable_at)
 	{
 		pthread_mutex_unlock(&second->mutex);
 		pthread_mutex_unlock(&first->mutex);
 		return (0);
 	}
+	first->busy = 1;
+	second->busy = 1;
+	pthread_mutex_unlock(&second->mutex);
+	pthread_mutex_unlock(&first->mutex);
 	return (1);
 }
 
 /**
- * @brief Checks whether the given coder has the highest priority in the
- * priority queue. Since the queue is implemented as a heap, the element
- * at index 0 represents the coder with the highest priority according
- * to the selected scheduling algorithm (FIFO or EDF).
- * @param queue Pointer to the priority queue containing the waiting coders.
- * @param coder Pointer to the coder whose position is being checked.
- * @returns (1) if the coder is at the front of the queue (0) otherwise.
+ * Checks if any higher-priority coder is waiting for the same dongles.
+ * Coders using independent dongles do not block one another.
  */
 int	is_first_in_queue(t_priority_queue *queue, t_coder *coder)
 {
-	if (queue->size == 0)
+	int			i;
+	int			index;
+	t_coder		*other;
+
+	index = 0;
+	while (index < queue->size && queue->heap[index].coder != coder)
+		index++;
+	if (index == queue->size)
 		return (0);
-	return (queue->heap[0].coder == coder);
+	i = 0;
+	while (i < queue->size)
+	{
+		other = queue->heap[i].coder;
+		if ((coder->left_dongle == other->right_dongle
+				|| coder->right_dongle == other->left_dongle)
+			&& higher_priority(queue, i, index))
+			return (0);
+		i++;
+	}
+	return (1);
 }
 
 /**
@@ -97,25 +113,25 @@ void	remove_coder(t_priority_queue *queue, t_coder *coder)
 int	verify_cond(t_priority_queue *queue, t_coder *coder,
 	t_dongle **first, t_dongle **second)
 {
+	if (is_stopped(coder->manager))
+	{
+		remove_from_queue(queue, coder);
+		pthread_mutex_unlock(&queue->mutex);
+		return (0);
+	}
 	if (queue->acquiring || !is_first_in_queue(queue, coder))
 	{
 		pthread_cond_wait(&queue->cond, &queue->mutex);
 		pthread_mutex_unlock(&queue->mutex);
 		return (-2);
 	}
-	queue->acquiring = coder;
-	pthread_mutex_unlock(&queue->mutex);
 	if (!lock_dongles(*first, *second))
 	{
-		release_reservation(queue, coder);
+		pthread_mutex_unlock(&queue->mutex);
+		usleep(1000);
 		return (-2);
 	}
-	if (is_stopped(coder->manager))
-	{
-		pthread_mutex_unlock(&(*second)->mutex);
-		pthread_mutex_unlock(&(*first)->mutex);
-		remove_coder(queue, coder);
-		return (0);
-	}
+	queue->acquiring = coder;
+	pthread_mutex_unlock(&queue->mutex);
 	return (1);
 }

@@ -80,11 +80,15 @@ Dongles are always acquired in ascending order of their IDs. This eliminates the
 ### Starvation prevention
 
 A priority queue controls access to dongles instead of allowing unrestricted competition between threads
-FIFO promotes fairness by respecting arrival order, while EDF prioritizes coders closest to their burnout deadlines. Both strategies reduce starvation risk.
+FIFO promotes fairness by respecting arrival order, while EDF prioritizes coders closest to their burnout deadlines. Both strategies reduce starvation risk. Coders with independent dongles
+can advance without waiting for the first coder in the heap. The initial requests
+are inserted at startup, with odd-numbered coders first. For odd-sized
+circles, first compiles may be staggered according to compile time, cooldown
+and burnout time.
 
 ### Cooldown handling
 
-When a dongle is released, its next availability timestamp is updated according to the configured cooldown. Coders must wait until both required dongles are available and their cooldown periods have expired.
+When a dongle is released, its next availability timestamp is updated according to the configured cooldown. Coders must wait until both required dongles are available and their cooldown periods have expired. Both dongles are marked busy under their mutexes. The queue mutex serializes reservations and releases.
 
 ### Precise burnout detection
 
@@ -94,7 +98,8 @@ Timestamp-based monitoring improves detection accuracy.
 
 ### Log serialization
 
-Log messages are centralized through `log_message`. Access to terminal output must be synchronized to prevent interleaved messages and ensure that normal actions are not logged after burnout.
+Normal log messages use `log_message`; `start_compile` prints the three
+compilation messages together. Access to terminal output must be synchronized to prevent interleaved messages and ensure that normal actions are not logged after burnout.
 
 ### Single coder case
 
@@ -111,7 +116,7 @@ For example, the coder updates its last compilation timestamp while the monitor 
 ### Condition variables (`pthread_cond_t`)
 
 Condition variables allow coders to wait for dongles without continuously checking their availability.
-When a dongle is released, `pthread_cond_broadcast` notifies waiting threads. Each coder then rechecks its priority, dongle availability, and simulation state.
+When a dongle is released, `pthread_cond_broadcast` notifies waiting threads. Coders with priority retry unavailable dongles with a short sleep to allow cooldown to expire. Each coder then rechecks its priority, dongle availability, and simulation state.
 
 ### Event-based synchronization
 
@@ -145,7 +150,7 @@ valgrind --tool=helgrind ./codexion 5 3000 100 100 100 5 100 fifo
 
 ### AI usage
 
-AI was used as a learning and the functions and new concepts of the project.
+AI was used as a learning tool to understand the functions and new concepts of the project, and to review and correct the, scheduling, logging and termination.
 
 - Understanding threads, mutexes, condition variables, and concurrency problems
 - Interpreting Helgrind reports and investigating race conditions.

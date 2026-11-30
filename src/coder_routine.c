@@ -6,7 +6,7 @@
 /*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:03 by lde-frei          #+#    #+#             */
-/*   Updated: 2026/11/07 18:47:03 by lde-frei         ###   ########.fr       */
+/*   Updated: 2026/11/30 12:13:51 by lde-frei         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@
 static void	especial_case(t_coder *coder)
 {
 	pthread_mutex_lock(&coder->left_dongle->mutex);
-	log_message(coder->manager, coder->id, "has taken a dongle", coder->color);
+	log_message(coder->manager, coder->id, "has taken a dongle");
 	while (!is_stopped(coder->manager))
 		usleep(1000);
 	pthread_mutex_unlock(&coder->left_dongle->mutex);
@@ -33,8 +33,7 @@ static void	especial_case(t_coder *coder)
  * one coder, handles the special case where only one dongle is available.
  * Otherwise, repeatedly performs compilation, debugging and refactoring
  * actions until the required number of compilations is reached or the
- * simulation stops. Finally, updates the coder's finished status if all
- * required compilations have been completed without burning out.
+ * simulation stops. The compile function updates the finished status.
  * @param arg Pointer to the coder structure passed to the thread.
  * @returns NULL when the coder routine finishes execution.
  */
@@ -52,7 +51,8 @@ void	*coder_routine(void *arg)
 		{
 			if (!compile(coder, coder->manager))
 				break ;
-			if (is_stopped(coder->manager))
+			if (is_stopped(coder->manager)
+				|| !need_to_compile(coder, coder->compiles_required))
 				break ;
 			debug(coder);
 			if (is_stopped(coder->manager))
@@ -60,9 +60,5 @@ void	*coder_routine(void *arg)
 			refactor(coder);
 		}
 	}
-	pthread_mutex_lock(&coder->manager->mutex);
-	if (!coder->burned && coder->compile_count == coder->compiles_required)
-		coder->finished = 1;
-	pthread_mutex_unlock(&coder->manager->mutex);
 	return (NULL);
 }

@@ -15,14 +15,19 @@
 int	verify_arg(char *arg)
 {
 	int	i;
+	int	number;
 
 	i = 0;
+	number = 0;
 	if (!arg || !arg[0])
 		return (0);
 	while (arg[i])
 	{
-		if (!isdigit((unsigned char)arg[i]))
+		if (arg[i] < '0' || arg[i] > '9')
 			return (0);
+		if (number > (INT_MAX - (arg[i] - '0')) / 10)
+			return (0);
+		number = number * 10 + (arg[i] - '0');
 		i++;
 	}
 	return (1);
@@ -39,8 +44,7 @@ int	verify_args(char **argv)
 		{
 			printf("The argument '%s' must be a positive number\n", argv[i]);
 			printf(
-				"Usage example: ./codexion 5 1050 100 100 100 3 100 \"edf\"\n"
-				);
+				"Usage example: ./codexion 5 1050 100 100 100 3 100 \"edf\"\n");
 			return (-1);
 		}
 		i++;

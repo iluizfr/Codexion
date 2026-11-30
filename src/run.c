@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   run.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lde-frei <lde-frei@student.42lisboa.com    +#+  +:+       +#+        */
+/*   By: lde-frei <lde-frei@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:19:31 by lde-frei          #+#    #+#             */
 /*   Updated: 2026/11/20 19:25:22 by lde-frei         ###   ########.fr       */
@@ -21,7 +21,7 @@ void	run(t_data data)
 
 	coders = malloc(sizeof(t_coder) * data.number_of_coders);
 	dongles = malloc(sizeof(t_dongle) * data.number_of_coders);
-	if (!coders || ! dongles)
+	if (!coders || !dongles)
 	{
 		free(coders);
 		free(dongles);
